@@ -197,7 +197,7 @@ export const inverterChoices = (opts: Preset[]): InvChoice[] => {
   return [...m.values()].sort((a, b) => a.kw - b.kw);
 };
 
-function quoteBody(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string) {
+export function quoteBody(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string, showSpecs = true) {
   const total = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const o = location.origin;
   const d = new Date();
@@ -206,7 +206,7 @@ function quoteBody(no: string, cust: { name: string; phone: string; city: string
   const h = d.getHours() % 12 || 12;
   const stamp = `${date} ${p2(h)}:${p2(d.getMinutes())}:${p2(d.getSeconds())} ${d.getHours() >= 12 ? "PM" : "AM"}`;
   const ltr = (s: string) => `<span class="ltr">${esc(s)}</span>`;
-  const rows = lines.map((l, i) => `<tr class="it"><td class="c">${i + 1}</td><td class="nm"><div class="t">${esc(l.name)}</div>${l.specs.length ? `<div class="sp">${l.specs.map(specRow).join("")}</div>` : ""}</td><td class="c">${esc(l.unit ?? "حبة")}</td><td class="c">${l.qty}</td><td class="m">${ltr(money(l.price))}</td><td class="m">${ltr(money(l.price * l.qty))}</td></tr>`).join("");
+  const rows = lines.map((l, i) => `<tr class="it"><td class="c">${i + 1}</td><td class="nm"><div class="t">${esc(l.name)}</div>${showSpecs && l.specs.length ? `<div class="sp">${l.specs.map(specRow).join("")}</div>` : ""}</td><td class="c">${esc(l.unit ?? "حبة")}</td><td class="c">${l.qty}</td><td class="m">${ltr(money(l.price))}</td><td class="m">${ltr(money(l.price * l.qty))}</td></tr>`).join("");
   const noteList = [
     "الأسعار غير شاملة أعمال التركيب ما لم تذكر خلاف ذلك.",
     ...(lines.some((l) => /كابل/.test(l.name)) ? ["كمية الكابل بالمتر وهي تقديرية ويتم تحديد الطول النهائي حسب طبيعة الموقع."] : []),
@@ -260,7 +260,7 @@ function quoteBody(no: string, cust: { name: string; phone: string; city: string
   <tr><td class="cd">رقم الموبايل : ${cust.phone ? ltr("+" + cust.phone.replace(/^\+/, "")) : "—"}</td><td class="ml">رقم عرض السعر :</td><td class="mv">${ltr(no)}</td></tr>
   </tbody></table>
   <table class="items"><colgroup><col style="width:28px"><col><col style="width:58px"><col style="width:52px"><col style="width:90px"><col style="width:96px"></colgroup>
-  <thead><tr><th>م</th><th>اسم الصنف والمواصفات</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+  <thead><tr><th>م</th><th>${showSpecs ? "اسم الصنف والمواصفات" : "اسم الصنف"}</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
   <tbody>${rows}<tr class="tot"><td colspan="5" class="lbl">الإجمالي</td><td class="m">${ltr(money(total))}</td></tr></tbody></table>
   <div class="notes"><b>ملاحظات:</b> ${noteList.map((n, i) => `${i + 1}. ${esc(n)}`).join("<br>")}</div></div>`;
   const footer = `<table class="ft"><colgroup><col style="width:70mm"><col style="width:66mm"><col style="width:58mm"><col style="width:14mm"></colgroup><tbody><tr>
@@ -272,8 +272,8 @@ function quoteBody(no: string, cust: { name: string; phone: string; city: string
   return { css, html, footer };
 }
 
-function quoteHtml(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string) {
-  const { css, html, footer } = quoteBody(no, cust, lines, notes);
+function quoteHtml(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string, showSpecs = true) {
+  const { css, html, footer } = quoteBody(no, cust, lines, notes, showSpecs);
   return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(no)}</title><style>@page{size:A4;margin:0}body{margin:0;padding:2mm 0 0}${css}</style></head><body>${html}<div class="qt">${footer}</div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))</script></body></html>`;
 }
 
@@ -300,8 +300,8 @@ function quoteAssets() {
   return assetCache;
 }
 
-async function quoteDoc(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string) {
-  const { css, html, footer } = quoteBody(no, cust, lines, notes);
+async function quoteDoc(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string, showSpecs = true) {
+  const { css, html, footer } = quoteBody(no, cust, lines, notes, showSpecs);
   const { fontCss, imgs } = await quoteAssets();
   let h = html, f = footer;
   for (const [u, d] of Object.entries(imgs)) { h = h.split(u).join(d); f = f.split(u).join(d); }
@@ -326,8 +326,8 @@ async function quoteRaster(css: string, html: string, W: number, H: number, scal
   return canvas;
 }
 
-export async function quotePdfBase64(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string) {
-  const { css, html, footer } = await quoteDoc(no, cust, lines, notes);
+export async function quotePdfBase64(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string, showSpecs = true) {
+  const { css, html, footer } = await quoteDoc(no, cust, lines, notes, showSpecs);
   const W = 794; // Full A4 width (210mm) at 96dpi.
   const scale = 2.5;
   // Measure height, safe page-break positions and the repeated footer with the real browser layout.
@@ -435,6 +435,7 @@ export function QuoteBuilder({ pw, initialCustomerId }: { pw: string; initialCus
   const [custId, setCustId] = useState<string | null>(initialCustomerId ?? null);
   const [cust, setCust] = useState({ name: "", phone: "", city: "" });
   const [notes, setNotes] = useState("");
+  const [showSpecs, setShowSpecs] = useState(true);
   const [custom, setCustom] = useState({ name: "", price: "", unit: "" });
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -535,7 +536,7 @@ export function QuoteBuilder({ pw, initialCustomerId }: { pw: string; initialCus
     try {
       const num = no ?? "RAFAL-Q-" + Date.now().toString().slice(-6);
       const url = "";
-      const { css, html, footer } = await quoteDoc(num, cust, src, notes);
+      const { css, html, footer } = await quoteDoc(num, cust, src, notes, showSpecs);
       const doc = `<!doctype html><html dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=794"><style>body{margin:0;background:#fff;padding:2mm 0 0}${css}</style></head><body>${html}<div class="qt">${footer}</div></body></html>`;
             setPreview({ url, name: `عرض سعر ${num} - ${cust.name || "عميل"}.pdf`, html: doc });
       setGenerated(true); setMsg(null);
@@ -568,7 +569,7 @@ export function QuoteBuilder({ pw, initialCustomerId }: { pw: string; initialCus
     setBusy(true); setMsg("جارٍ حفظ ملف PDF...");
     try {
       const num = no ?? "RAFAL-Q-" + Date.now().toString().slice(-6);
-      const b64 = await quotePdfBase64(num, cust, chosen, notes);
+      const b64 = await quotePdfBase64(num, cust, chosen, notes, showSpecs);
       const bin = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([bin], { type: "application/pdf" }));
@@ -581,7 +582,7 @@ export function QuoteBuilder({ pw, initialCustomerId }: { pw: string; initialCus
     setBusy(true); setMsg(null);
     try {
       const num = no ?? "RAFAL-Q-" + Date.now().toString().slice(-6);
-      const b64 = await quotePdfBase64(num, cust, chosen, notes);
+      const b64 = await quotePdfBase64(num, cust, chosen, notes, showSpecs);
       const to = customers.find((c) => c.id === toId);
       await sendA({ data: { pw, id: toId, text: `عرض سعر ${num}`, file_name: `عرض سعر ${num} - ${cust.name || "..........."}.pdf`, mime: "application/pdf", b64 } });
       setShare(false); setMsg(`تم إرسال عرض السعر إلى ${to?.name || to?.phone}`);
@@ -605,7 +606,7 @@ export function QuoteBuilder({ pw, initialCustomerId }: { pw: string; initialCus
     setBusy(true); setMsg(null);
     try {
       const num = no ?? "RAFAL-Q-" + Date.now().toString().slice(-6);
-      const b64 = await quotePdfBase64(num, cust, chosen, notes);
+      const b64 = await quotePdfBase64(num, cust, chosen, notes, showSpecs);
       const bin = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
       const file = new File([bin], `عرض سعر ${num}.pdf`, { type: "application/pdf" });
       if (navigator.canShare?.({ files: [file] })) {
@@ -797,6 +798,13 @@ export function QuoteBuilder({ pw, initialCustomerId }: { pw: string; initialCus
             </li>))}
         </ul>
         <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="ملاحظات على العرض (اختياري)" className="rounded-md border bg-background px-2 py-1 text-xs" />
+        <div className="rounded-lg border bg-muted/30 p-2">
+          <div className="mb-1.5 text-xs font-bold">مواصفات الأصناف في عرض السعر</div>
+          <div className="grid grid-cols-2 gap-1" role="group" aria-label="إظهار مواصفات الأصناف">
+            <Button variant="imported" size="imported" type="button" aria-pressed={showSpecs} onClick={() => setShowSpecs(true)} className={`rounded-md px-2 py-1.5 text-xs font-bold ${showSpecs ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>مع المواصفات</Button>
+            <Button variant="imported" size="imported" type="button" aria-pressed={!showSpecs} onClick={() => setShowSpecs(false)} className={`rounded-md px-2 py-1.5 text-xs font-bold ${!showSpecs ? "bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`}>أسماء الأصناف فقط</Button>
+          </div>
+        </div>
         <div className="flex items-center justify-between rounded-lg bg-ink px-3 py-1.5 text-ink-foreground">
           <span className="text-xs">الإجمالي</span><span className="text-base font-extrabold text-primary">{usd(total)}</span>
         </div>

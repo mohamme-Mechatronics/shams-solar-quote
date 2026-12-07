@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Imported application
+- Keep the target TanStack runtime and pinned framework dependencies; import feature modules without source platform bootstrap or unused integrations to avoid runtime drift.
+- Keep browser storage access inside browser execution paths; this imported app is an offline, single-device quote tool with no active server database or authentication.
+- Store imported media as project asset pointers and cache required stationery/fonts for offline exports; binary repository copies would inflate Git history.

@@ -101,9 +101,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" },
       { rel: "icon", href: "/__l5e/assets-v1/38557863-d87a-4d81-b5b5-58aeba1b1507/favicon.png", type: "image/png" },
       { rel: "apple-touch-icon", sizes: "180x180", href: "/__l5e/assets-v1/866b71df-eec1-4f85-bf43-5843cbe15867/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
@@ -131,7 +128,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  useEffect(() => { void import("../lib/pwa").then((m) => m.setupOffline()).catch(() => {}); }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

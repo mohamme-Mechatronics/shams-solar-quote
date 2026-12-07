@@ -5,6 +5,7 @@ import { Moon, Sun } from "lucide-react";
 import { QuoteBuilder } from "@/components/QuoteBuilder";
 import { Catalog } from "@/components/Catalog";
 import { BrandMark } from "@/components/BrandMark";
+import { OfflineStatus } from "@/components/OfflineStatus";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,6 +47,7 @@ function Dashboard() {
           <BrandMark className="h-6 shrink-0 md:h-7" />
         </div>
       </header>
+      <OfflineStatus />
       <main className="mx-auto w-full max-w-7xl flex-1 overflow-x-hidden md:p-5">
         <div className="bg-card md:rounded-2xl md:border md:border-border md:shadow-sm">
           {tab === "quote" ? <QuoteBuilder pw="local" /> : <Catalog pw="local" />}

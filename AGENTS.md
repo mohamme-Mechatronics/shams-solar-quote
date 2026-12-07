@@ -33,3 +33,5 @@ use the editor.
 - Keep the target TanStack runtime and pinned framework dependencies; import feature modules without source platform bootstrap or unused integrations to avoid runtime drift.
 - Keep browser storage access inside browser execution paths; this imported app is an offline, single-device quote tool with no active server database or authentication.
 - Store imported media as project asset pointers and cache required stationery/fonts for offline exports; binary repository copies would inflate Git history.
+- Precache app images and export fonts from src/data/offline-assets.json with the generated Workbox worker; first offline quote export must not depend on previously viewing its assets.
+- Register the app-shell worker only through src/lib/pwa.ts and show readiness only after worker installation and start-page caching; previews must never register it.

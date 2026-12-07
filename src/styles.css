@@ -4,6 +4,23 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("/__l5e/assets-v1/7c2f8a7f-ebb0-4b72-b2ad-e44f0d936f1c/fonts--cairo-ar.woff2") format("woff2");
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC;
+}
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("/__l5e/assets-v1/6d69586a-2910-47fb-8e6e-b279e0c1c9cb/fonts--cairo-la.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212;
+}
+
 /*
  * Design system definition.
  *
@@ -280,8 +297,8 @@
   --color-s-blue: var(--s-blue);
   --color-s-gray: var(--s-gray);
   --color-s-red: var(--primary);
-  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-brand: "Archivo Black", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "Cairo", system-ui, sans-serif;
+  --font-brand: "Cairo", system-ui, sans-serif;
 }
 
 body {

@@ -9,6 +9,7 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
+import offlineAssets from "./src/data/offline-assets.json";
 
 export default defineConfig({
   tanstackStart: {
@@ -28,7 +29,8 @@ export default defineConfig({
         devOptions: { enabled: false },
         workbox: {
           navigateFallback: null,
-          additionalManifestEntries: [{"url": "/__l5e/assets-v1/866b71df-eec1-4f85-bf43-5843cbe15867/apple-touch-icon.png", "revision": null}, {"url": "/__l5e/assets-v1/d208c404-78c2-4dfa-85c3-d7e03c1d540c/favicon.ico", "revision": null}, {"url": "/__l5e/assets-v1/38557863-d87a-4d81-b5b5-58aeba1b1507/favicon.png", "revision": null}, {"url": "/__l5e/assets-v1/a0ed85b1-07d9-4f80-8086-2d6481716fe2/icon-192.png", "revision": null}, {"url": "/__l5e/assets-v1/e2169e4a-d7e6-4bcc-be6c-ad524ceb59af/icon-512.png", "revision": null}, {"url": "/__l5e/assets-v1/046663ff-f418-47c4-889c-84e53354e484/quote-header.jpg", "revision": null}, {"url": "/__l5e/assets-v1/fb8f600a-46ab-4dd3-a139-63671ec25594/quote-qr.jpg", "revision": null}, {"url": "/__l5e/assets-v1/733618d4-1f20-422f-91fb-d10ce08c92f0/brand--rafal-logo.png", "revision": null}, {"url": "/__l5e/assets-v1/7c2f8a7f-ebb0-4b72-b2ad-e44f0d936f1c/fonts--cairo-ar.woff2", "revision": null}, {"url": "/__l5e/assets-v1/6d69586a-2910-47fb-8e6e-b279e0c1c9cb/fonts--cairo-la.woff2", "revision": null}],
+          additionalManifestEntries: offlineAssets.map((url) => ({ url, revision: null })),
+          cleanupOutdatedCaches: true,
           globPatterns: ["**/*.{js,css,woff2,png,jpg,webp,ico,svg,webmanifest}"],
           maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
           runtimeCaching: [
@@ -41,16 +43,6 @@ export default defineConfig({
               urlPattern: ({ url }) => url.origin === self.location.origin && (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/__l5e/assets-v1/")),
               handler: "CacheFirst",
               options: { cacheName: "rafal-assets" },
-            },
-            {
-              urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.endsWith(".pdf"),
-              handler: "CacheFirst",
-              options: { cacheName: "rafal-datasheets" },
-            },
-            {
-              urlPattern: ({ url }) => url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com",
-              handler: "CacheFirst",
-              options: { cacheName: "rafal-fonts", cacheableResponse: { statuses: [0, 200] } },
             },
           ],
         },

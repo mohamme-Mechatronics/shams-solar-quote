@@ -6,3 +6,9 @@
 - [ ] Verify installed offline app after publishing (requires published URL).
 - [ ] Transfer existing device quotes/customers if required (needs device data export).
 - [ ] Verify recipient sharing (needs intended device and recipient).
+
+## Complete phone offline use
+- [x] Remove remote font loading and precache app images and export fonts.
+- [x] Read quote export assets from the on-device cache and show offline preparation status.
+- [ ] Verify offline phone reopening after publishing (requires published URL).
+- [ ] Limit offline downloads to the app, catalog and quote exports; exclude specification PDFs as requested.

@@ -26,8 +26,10 @@ export async function setupOffline() {
   }
   const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
   await navigator.serviceWorker.ready;
-  try {
-    const cache = await caches.open(`workbox-runtime-${reg.scope}`);
-    if (!(await cache.match(location.pathname))) await cache.add(location.pathname);
-  } catch { /* ignore */ }
+  const cache = await caches.open(`workbox-runtime-${reg.scope}`);
+  if (!(await cache.match(location.pathname))) await cache.add(location.pathname);
+  // Readiness must include the saved start page, not just an installed worker.
+  if (!(await cache.match("/"))) await cache.add("/");
+  try { await navigator.storage?.persist?.(); } catch { /* browser may decline */ }
+  return true;
 }

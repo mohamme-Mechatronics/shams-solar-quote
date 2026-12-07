@@ -274,11 +274,15 @@ function quoteBody(no: string, cust: { name: string; phone: string; city: string
 
 function quoteHtml(no: string, cust: { name: string; phone: string; city: string }, lines: Line[], notes: string) {
   const { css, html, footer } = quoteBody(no, cust, lines, notes);
-  return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(no)}</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet"><style>@page{size:A4;margin:0}body{margin:0;padding:2mm 0 0}${css}</style></head><body>${html}<div class="qt">${footer}</div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))</script></body></html>`;
+  return `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(no)}</title><style>@page{size:A4;margin:0}body{margin:0;padding:2mm 0 0}${css}</style></head><body>${html}<div class="qt">${footer}</div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))</script></body></html>`;
 }
 
 const toDataUrl = async (url: string) => {
-  const b = await (await fetch(url)).blob();
+  // Prefer the installed on-device copy even when a connection is available.
+  const cached = "caches" in window ? await caches.match(url) : undefined;
+  const response = cached ?? await fetch(url);
+  if (!response.ok) throw new Error("ملف مطلوب لإنشاء العرض غير متاح على الهاتف");
+  const b = await response.blob();
   return await new Promise<string>((r) => { const f = new FileReader(); f.onload = () => r(f.result as string); f.readAsDataURL(b); });
 };
 let assetCache: Promise<{ fontCss: string; imgs: Record<string, string> }> | null = null;

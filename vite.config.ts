@@ -37,7 +37,17 @@ export default defineConfig({
             {
               urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
               handler: "NetworkFirst",
-              options: { networkTimeoutSeconds: 3 },
+              options: {
+                networkTimeoutSeconds: 3,
+                plugins: [{
+                  // An error page from the host (site unpublished or down) must never replace the saved app.
+                  fetchDidSucceed: async ({ response }) => {
+                    if (response.status >= 400) throw new Error("host answered " + response.status);
+                    return response;
+                  },
+                  handlerDidError: async () => (await caches.match("/", { ignoreSearch: true })) ?? undefined,
+                }],
+              },
             },
             {
               urlPattern: ({ url }) => url.origin === self.location.origin && (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/__l5e/assets-v1/")),

@@ -48,10 +48,10 @@ const brandRank = (b: string) => { const i = BRAND_ORDER.indexOf(b); return i < 
 function Folder({ title, count, open, onToggle, level, children }: { title: string; count: number; open: boolean; onToggle: () => void; level: number; children: React.ReactNode }) {
   return (
     <div className={level ? "rounded-lg border bg-muted/40" : "rounded-xl border bg-card"}>
-      <Button variant="imported" size="imported" onClick={onToggle} className={`flex w-full items-center gap-2 p-3 text-right ${level ? "text-sm font-semibold" : "font-bold text-primary"}`}>
-        <ChevronLeft className={`h-4 w-4 transition-transform ${open ? "-rotate-90" : ""}`} />
-        <span className="flex-1">{title}</span>
-        <span className="rounded-full bg-muted px-2 text-xs text-muted-foreground">{count}</span>
+      <Button variant="imported" size="imported" onClick={onToggle} className={`flex w-full min-w-0 items-center gap-2 p-3 text-right ${level ? "text-sm font-semibold" : "font-bold text-primary"}`}>
+        <ChevronLeft className={`h-4 w-4 shrink-0 transition-transform ${open ? "-rotate-90" : ""}`} />
+        <span className="min-w-0 flex-1 break-words">{title}</span>
+        <span className="shrink-0 rounded-full bg-muted px-2 text-xs text-muted-foreground">{count}</span>
       </Button>
       {open && <div className="space-y-2 px-2 pb-2">{children}</div>}
     </div>
@@ -84,8 +84,8 @@ export function Catalog({ pw }: { pw: string }) {
   ].filter((g) => g.rows.length);
 
   const card = (r: Row) => (
-    <div key={r.key} className={`rounded-xl border bg-card p-3 ${r.active ? "" : "opacity-60"}`}>
-      <p className="text-sm font-medium">{r.name}</p>
+    <div key={r.key} className={`min-w-0 rounded-xl border bg-card p-3 ${r.active ? "" : "opacity-60"}`}>
+      <p className="min-w-0 break-words text-sm font-medium [overflow-wrap:anywhere]">{r.name}</p>
       {(() => {
         const m = specsOf(r).join(" ").match(/(\d+)\s*خط دخول\s*(\d+)\s*خط خروج/);
         if (!m) return null;
@@ -93,21 +93,25 @@ export function Catalog({ pw }: { pw: string }) {
         const g = n === 2 ? "مجموعتان" : n <= 10 ? `${n} مجموعات` : `${n} مجموعة`;
         return <p className="mt-1 text-xs font-medium text-primary">عدد المجموعات: {g} ({m[1]} دخول / {m[2]} خروج)</p>;
       })()}
-      <div className="mt-2 flex items-center gap-2 text-sm">
-        {r.kind === "item" && <span className="text-muted-foreground">${r.price ?? "-"} / {r.unit}</span>}
-        {r.kind === "datasheet" && r.pdf_url && <a href={r.pdf_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-primary"><FileText className="h-3.5 w-3.5" /> فتح</a>}
-        {!r.active && <span className="text-xs text-muted-foreground">(موقوف)</span>}
-        {r.kind === "item" && (
-          <Button variant="imported" size="imported" onClick={() => setRuleKey(r.key)} className={`mr-auto flex items-center gap-1 rounded-md border px-2 py-1 text-xs ${rulesOf(r).length ? "border-primary text-primary" : "text-muted-foreground"}`}>
-            <Zap className="h-3.5 w-3.5" /> {rulesOf(r).length ? "تلقائي" : "القاعدة"}
+      <div className="mt-2 grid min-w-0 gap-2 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div className="min-w-0 break-words text-muted-foreground [overflow-wrap:anywhere]">
+          {r.kind === "item" && <span><bdi dir="ltr">${r.price == null ? "-" : r.price.toLocaleString("en-US", { maximumFractionDigits: 2 })}</bdi>{r.unit && <> / {r.unit}</>}</span>}
+          {r.kind === "datasheet" && r.pdf_url && <a href={r.pdf_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs text-primary"><FileText className="h-3.5 w-3.5 shrink-0" /> فتح</a>}
+          {!r.active && <span className="mr-1 text-xs">(موقوف)</span>}
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 sm:flex">
+          {r.kind === "item" && (
+          <Button variant="imported" size="imported" onClick={() => setRuleKey(r.key)} className={`flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-md border px-2 py-1 text-xs sm:min-h-9 ${rulesOf(r).length ? "border-primary text-primary" : "text-muted-foreground"}`}>
+            <Zap className="h-3.5 w-3.5 shrink-0" /> {rulesOf(r).length ? "تلقائي" : "القاعدة"}
           </Button>
-        )}
-        <Button variant="imported" size="imported" onClick={() => setEditing(r)} className={`${r.kind === "item" ? "" : "mr-auto "}flex items-center gap-1 rounded-md bg-primary px-3 py-1 text-xs text-primary-foreground`}>
-          <Pencil className="h-3.5 w-3.5" /> تعديل
-        </Button>
-        <Button variant="imported" size="imported" onClick={() => onDelete(r)} className="flex items-center gap-1 rounded-md border border-destructive px-2 py-1 text-xs text-destructive">
-          <Trash2 className="h-3.5 w-3.5" /> حذف
-        </Button>
+          )}
+          <Button variant="imported" size="imported" onClick={() => setEditing(r)} className="flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-md bg-primary px-3 py-1 text-xs text-primary-foreground sm:min-h-9">
+            <Pencil className="h-3.5 w-3.5 shrink-0" /> تعديل
+          </Button>
+          <Button variant="imported" size="imported" onClick={() => onDelete(r)} aria-label="حذف" title="حذف الصنف" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-destructive text-destructive sm:h-9 sm:w-9">
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
     </div>
   );

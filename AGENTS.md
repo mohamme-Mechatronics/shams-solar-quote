@@ -36,3 +36,4 @@ use the editor.
 - Precache app images and export fonts from src/data/offline-assets.json with the generated Workbox worker; first offline quote export must not depend on previously viewing its assets.
 - Register the app-shell worker only through src/lib/pwa.ts and show readiness only after worker installation and start-page caching; previews must never register it.
 - Page navigations stay NetworkFirst, but the worker treats any host response of 400+ as a failure and serves the saved start page; a missing or unpublished site must never replace the installed app with an error page.
+- Paint quote stationery from cached data URLs directly onto export canvases at measured image positions; Safari can omit nested images inside SVG foreignObject.

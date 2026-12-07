@@ -6,6 +6,7 @@ import { Search, FilePlus2, Save, Minus, Plus, Trash2, Check, Zap, Battery, Sun,
 import { listCatalog, listCustomers, saveQuote, listQuotes, sendAttachment, ensureCustomerByPhone, getKwhPrice, setKwhPrice } from "@/lib/local-db";
 import { BOT_PRESETS } from "@/lib/bot-presets";
 import { findQuotePageCut } from "@/lib/quote-page-cuts";
+import { drawQuoteImages, measureQuoteImages, type QuoteRasterImage } from "@/lib/quote-raster-images";
 
 type Row = Awaited<ReturnType<typeof listCatalog>>[number];
 type Line = { key: string; name: string; unit: string | null; price: number; qty: number; specs: string[]; auto?: boolean };
@@ -309,9 +310,19 @@ async function quoteDoc(no: string, cust: { name: string; phone: string; city: s
 }
 
 // Render via SVG foreignObject: the browser's own text engine (correct Arabic shaping & bidi).
-async function quoteRaster(css: string, html: string, W: number, H: number, scale: number) {
+async function quoteRaster(css: string, html: string, W: number, H: number, scale: number, images: QuoteRasterImage[]) {
   const element = new DOMParser().parseFromString(`<div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="width:${W}px;background:#fff"><style>${css}</style>${html}</div>`, "text/html").body.firstElementChild;
   if (!element) throw new Error("تعذر إنشاء صورة العرض");
+  // Keep the image spaces in the text layout, but never rely on WebKit to
+  // paint images nested inside foreignObject. Paint them directly below.
+  [...element.querySelectorAll("img")].forEach((image, index) => {
+    const placement = images[index];
+    if (!placement) throw new Error("تعذر تحديد موضع صورة العرض");
+    image.removeAttribute("src");
+    image.style.width = `${placement.width}px`;
+    image.style.height = `${placement.height}px`;
+    image.style.visibility = "hidden";
+  });
   const xhtml = new XMLSerializer().serializeToString(element);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="100%" height="100%">${xhtml}</foreignObject></svg>`;
   const img = new Image();
@@ -323,6 +334,7 @@ async function quoteRaster(css: string, html: string, W: number, H: number, scal
   const cx = canvas.getContext("2d"); if (!cx) throw new Error("تعذر إنشاء صورة العرض");
   cx.fillStyle = "#fff"; cx.fillRect(0, 0, canvas.width, canvas.height);
   cx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  await drawQuoteImages(cx, images, scale);
   return canvas;
 }
 
@@ -338,6 +350,8 @@ export async function quotePdfBase64(no: string, cust: { name: string; phone: st
   let footerH = 90;
   let tableBox: { top: number; bottom: number; left: number; right: number } | null = null;
   let edges: number[] = [];
+  let mainImages: QuoteRasterImage[] = [];
+  let footerImages: QuoteRasterImage[] = [];
   try {
     const doc = frame.contentDocument; if (!doc) throw new Error("تعذر إنشاء العرض");
     doc.open();
@@ -346,9 +360,14 @@ export async function quotePdfBase64(no: string, cust: { name: string; phone: st
     await doc.fonts.ready;
     await Promise.all([...doc.images].map((im) => (im.complete ? null : new Promise((r) => { im.onload = im.onerror = r; }))));
     await new Promise((r) => setTimeout(r, 150));
-    const qtRect = (doc.querySelector(".measure-main .qt") as HTMLElement).getBoundingClientRect();
+    const main = doc.querySelector(".measure-main .qt");
+    const foot = doc.querySelector(".footer-only .ft");
+    if (!main || !foot) throw new Error("تعذر قياس عرض السعر");
+    mainImages = measureQuoteImages(main);
+    footerImages = measureQuoteImages(foot);
+    const qtRect = main.getBoundingClientRect();
     H = Math.ceil(qtRect.height) + 4;
-    footerH = Math.ceil((doc.querySelector(".footer-only .ft") as HTMLElement).getBoundingClientRect().height) + 2;
+    footerH = Math.ceil(foot.getBoundingClientRect().height) + 2;
     const tableRect = (doc.querySelector(".items") as HTMLElement).getBoundingClientRect();
     tableBox = { top: tableRect.top - qtRect.top, bottom: tableRect.bottom - qtRect.top, left: tableRect.left - qtRect.left, right: tableRect.right - qtRect.left };
     // Vertical table borders run through every row; ignore them when looking for blank bands.
@@ -356,7 +375,7 @@ export async function quotePdfBase64(no: string, cust: { name: string; phone: st
   } finally { frame.remove(); }
 
   // Render with spare room: the image layout can run taller than the measured one, which cut off the total.
-  const full = await quoteRaster(css, html, W, H + 400, scale);
+  const full = await quoteRaster(css, html, W, H + 400, scale, mainImages);
   const fx = full.getContext("2d");
   if (!fx) throw new Error("تعذر قراءة صورة الفاتورة");
   const px = fx.getImageData(0, 0, full.width, full.height).data;
@@ -414,7 +433,7 @@ export async function quotePdfBase64(no: string, cust: { name: string; phone: st
     if (i) pdf.addPage();
     pdf.addImage(c.toDataURL("image/jpeg", 0.95), "JPEG", mx, my, pw, h / pxPerMm);
     const numbered = footer.replace('<span class="pages">1 / 1</span>', `<span class="pages">${i + 1} / ${slices.length}</span>`);
-    const fc = await quoteRaster(css + ".qt .ft{margin-top:0!important}", `<div class="qt">${numbered}</div>`, W, footerH, scale);
+    const fc = await quoteRaster(css + ".qt .ft{margin-top:0!important}", `<div class="qt">${numbered}</div>`, W, footerH, scale, footerImages.map((image) => ({ ...image, x: image.x + (W - 208 * 96 / 25.4) / 2 })));
     pdf.addImage(fc.toDataURL("image/jpeg", 0.95), "JPEG", 0, footerY, pw, footerMm);
   }
   const encoded = pdf.output("datauristring").split(",")[1];

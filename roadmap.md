@@ -11,4 +11,5 @@
 - [x] Remove remote font loading and precache app images and export fonts.
 - [x] Read quote export assets from the on-device cache and show offline preparation status.
 - [ ] Verify offline phone reopening after publishing (requires published URL).
-- [ ] Limit offline downloads to the app, catalog and quote exports; exclude specification PDFs as requested.
+- [x] Limit offline downloads to the app, catalog and quote exports; exclude specification PDFs as requested.
+- [x] Verify quote creation, PDF download, quote saving and catalog/customer readback with the connection disabled after app/export code was loaded; cold installed reopening still requires publication.

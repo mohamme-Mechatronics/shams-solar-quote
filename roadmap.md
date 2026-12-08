@@ -1,5 +1,10 @@
 # Rafal repository import
 
+## Fire extinguishing breaker
+- [x] Add "قاطع اطفاء حريق" at 28 SAR to the DC breakers section.
+- [x] Show the same item in the AC breakers section as well.
+- [x] Make catalog items added later appear on devices that already have a saved catalog.
+
 ## Storage item category
 - [x] Make racks and storage cabinets selectable when adding an item, even before any storage products exist.
 - [x] Verify saving and reopening a storage item and its availability in the quote storage section on a phone-sized screen.

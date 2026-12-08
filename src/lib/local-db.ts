@@ -13,16 +13,28 @@ export type Customer = { id: string; phone: string; name: string | null; city: s
 export type QuoteItem = { key: string; name: string; unit: string | null; price: number; qty: number; specs: string[] };
 export type Quote = { id: string; quote_no: string; customer_id: string | null; customer_name: string | null; phone: string | null; city: string | null; notes: string | null; items: QuoteItem[]; total: number; created_at: string };
 
-const K = { cat: "rafal:catalog", cu: "rafal:customers", q: "rafal:quotes", kwh: "rafal:kwh" };
+const K = { cat: "rafal:catalog", cu: "rafal:customers", q: "rafal:quotes", kwh: "rafal:kwh", del: "rafal:catalog-deleted" };
 const now = () => new Date().toISOString();
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
+const seedRows = () => seed as unknown as CatalogRow[];
+
+// Devices that already hold a catalog get any catalog item added to the seed later,
+// unless the user deleted it (deleted keys are remembered and never re-added).
 async function catalog(): Promise<CatalogRow[]> {
   const v = await get<CatalogRow[]>(K.cat);
-  if (v) return v;
-  const rows = seed as unknown as CatalogRow[];
-  await set(K.cat, rows);
-  return rows;
+  if (!v) {
+    const rows = seedRows();
+    await set(K.cat, rows);
+    return rows;
+  }
+  const deleted = new Set((await get<string[]>(K.del)) ?? []);
+  const have = new Set(v.map((r) => r.key));
+  const missing = seedRows().filter((r) => !have.has(r.key) && !deleted.has(r.key));
+  if (!missing.length) return v;
+  const next = [...v, ...missing];
+  await set(K.cat, next);
+  return next;
 }
 const putCat = (rows: CatalogRow[]) => set(K.cat, rows);
 const customers = async () => (await get<Customer[]>(K.cu)) ?? [];
@@ -75,6 +87,8 @@ export const createCatalogItem = async ({ data }: A<{ name: string; price: numbe
 
 export const deleteCatalogItem = async ({ data }: A<{ key: string }>) => {
   await putCat((await catalog()).filter((r) => r.key !== data.key));
+  const deleted = (await get<string[]>(K.del)) ?? [];
+  if (!deleted.includes(data.key)) await set(K.del, [...deleted, data.key]);
   return { ok: true };
 };
 

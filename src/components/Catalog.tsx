@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, FileText, Save, Pencil, X, Plus, Trash2, ChevronLeft, Zap } from "lucide-react";
 import { listCatalog, saveCatalogItem, createCatalogItem, deleteCatalogItem } from "@/lib/local-db";
+import { extraSectionsOf } from "@/lib/catalog-sections";
 import { AutoRulesDialog } from "@/components/AutoRulesDialog";
 import { rulesOf, type CatItem } from "@/lib/auto-rules";
 
@@ -79,7 +80,7 @@ export function Catalog({ pw }: { pw: string }) {
 
   const others = [...new Set(shown.map(sectionOf))].filter((c) => !SECTIONS.some(([k]) => k === c));
   const groups: { id: string; title: string; rows: Row[] }[] = [
-    ...SECTIONS.map(([id, title]) => ({ id, title, rows: shown.filter((r) => sectionOf(r) === id) })),
+    ...SECTIONS.map(([id, title]) => ({ id, title, rows: shown.filter((r) => sectionOf(r) === id || extraSectionsOf(r.key).includes(id)) })),
     ...others.map((c) => ({ id: c, title: shown.find((r) => r.category === c)?.category_title ?? c, rows: shown.filter((r) => sectionOf(r) === c) })),
   ].filter((g) => g.rows.length || (g.id === "battery_controls" && !q));
 

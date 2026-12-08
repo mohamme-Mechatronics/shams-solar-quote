@@ -7,6 +7,7 @@ import { listCatalog, listCustomers, saveQuote, listQuotes, sendAttachment, ensu
 import { BOT_PRESETS } from "@/lib/bot-presets";
 import { findQuotePageCut } from "@/lib/quote-page-cuts";
 import { drawQuoteImages, measureQuoteImages, type QuoteRasterImage } from "@/lib/quote-raster-images";
+import { sectionsOf } from "@/lib/catalog-sections";
 
 type Row = Awaited<ReturnType<typeof listCatalog>>[number];
 type Line = { key: string; name: string; unit: string | null; price: number; qty: number; specs: string[]; auto?: boolean };
@@ -492,8 +493,7 @@ export function QuoteBuilder({ pw, initialCustomerId }: { pw: string; initialCus
   const byCat = useMemo(() => {
     const m: Record<string, Row[]> = {};
     for (const r of items) {
-      const category = /^(CTRL|KIT)_/.test(r.key) ? "battery_controls" : r.category;
-      (m[category] ??= []).push(r);
+      for (const section of sectionsOf(r.key, r.category)) (m[section] ??= []).push(r);
     }
     return m;
   }, [items]);

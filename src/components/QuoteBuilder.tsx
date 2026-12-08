@@ -311,7 +311,7 @@ async function quoteDoc(no: string, cust: { name: string; phone: string; city: s
 
 // Render via SVG foreignObject: the browser's own text engine (correct Arabic shaping & bidi).
 async function quoteRaster(css: string, html: string, W: number, H: number, scale: number, images: QuoteRasterImage[]) {
-  const element = new DOMParser().parseFromString(`<div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="width:${W}px;background:#fff"><style>${css}</style>${html}</div>`, "text/html").body.firstElementChild;
+  const element = new DOMParser().parseFromString(`<div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="width:${W}px;background:transparent"><style>${css}.qt,.qt .head-card{background:transparent}</style>${html}</div>`, "text/html").body.firstElementChild;
   if (!element) throw new Error("تعذر إنشاء صورة العرض");
   // Keep the image spaces in the text layout, but never rely on WebKit to
   // paint images nested inside foreignObject. Paint them directly below.
@@ -333,8 +333,8 @@ async function quoteRaster(css: string, html: string, W: number, H: number, scal
   canvas.width = W * scale; canvas.height = H * scale;
   const cx = canvas.getContext("2d"); if (!cx) throw new Error("تعذر إنشاء صورة العرض");
   cx.fillStyle = "#fff"; cx.fillRect(0, 0, canvas.width, canvas.height);
-  cx.drawImage(img, 0, 0, canvas.width, canvas.height);
   await drawQuoteImages(cx, images, scale);
+  cx.drawImage(img, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
 

@@ -25,7 +25,7 @@ export function measureQuoteImages(root: Element): QuoteRasterImage[] {
 }
 
 // Safari can omit nested images inside SVG foreignObject. Decode and paint the
-// original cached data URLs directly onto the canvas after the Arabic text.
+// original cached data URLs directly onto the canvas underneath the Arabic text.
 export async function drawQuoteImages(
   context: CanvasRenderingContext2D,
   images: QuoteRasterImage[],

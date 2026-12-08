@@ -25,7 +25,7 @@ function brandOf(r: Row): string {
 }
 
 // Display order of sections and brands inside them (UI only; DB categories unchanged).
-const SECTIONS: [string, string][] = [["panels", "الألواح"], ["inverters", "الإنفرترات"], ["batteries", "البطاريات"], ["cabinets", "الكبائن"], ["racks", "الراكات"], ["pumps", "الغطاسات"], ["dc_protection", "قواطع وحمايات DC"], ["ac_protection", "قواطع وحمايات AC ومفاتيح التحويل"], ["distribution_boxes", "طبالين وصناديق التوزيع والووتر بروف"]];
+const SECTIONS: [string, string][] = [["panels", "الألواح"], ["inverters", "الإنفرترات"], ["batteries", "البطاريات"], ["battery_controls", "كنترولات وحماية البطاريات"], ["cabinets", "الكبائن"], ["racks", "الراكات"], ["pumps", "الغطاسات"], ["dc_protection", "قواطع وحمايات DC"], ["ac_protection", "قواطع وحمايات AC ومفاتيح التحويل"], ["distribution_boxes", "طبالين وصناديق التوزيع والووتر بروف"]];
 const BRAND_ORDER = ["Fendi", "Li Power", "Solis", "Deye", "Pylontech", "Hithium", "Suntech", ""];
 function sectionOf(r: Row): string {
   const t = (r.key + " " + r.name).toUpperCase();
@@ -81,7 +81,7 @@ export function Catalog({ pw }: { pw: string }) {
   const groups: { id: string; title: string; rows: Row[] }[] = [
     ...SECTIONS.map(([id, title]) => ({ id, title, rows: shown.filter((r) => sectionOf(r) === id) })),
     ...others.map((c) => ({ id: c, title: shown.find((r) => r.category === c)?.category_title ?? c, rows: shown.filter((r) => sectionOf(r) === c) })),
-  ].filter((g) => g.rows.length);
+  ].filter((g) => g.rows.length || (g.id === "battery_controls" && !q));
 
   const card = (r: Row) => (
     <div key={r.key} className={`min-w-0 rounded-xl border bg-card p-3 ${r.active ? "" : "opacity-60"}`}>
@@ -136,7 +136,7 @@ export function Catalog({ pw }: { pw: string }) {
           const id = tab + ":" + g.id;
           return (
             <Folder key={id} title={g.title} count={g.rows.length} open={isOpen(id)} onToggle={() => toggle(id)} level={0}>
-              {!g.rows.length && <p className="py-3 text-center text-xs text-muted-foreground">لا توجد كتالوجات</p>}
+              {!g.rows.length && <p className="py-3 text-center text-xs text-muted-foreground">لا توجد أصناف</p>}
               {brands.length <= 1
                 ? g.rows.map(card)
                 : brands.map((b) => {
@@ -229,7 +229,10 @@ function EditCard({ r, pw, onClose, onSaved }: { r: Row; pw: string; onClose: ()
 
 function NewItemCard({ rows, pw, onClose, onSaved }: { rows: Row[]; pw: string; onClose: () => void; onSaved: (key: string) => void }) {
   const create = createCatalogItem;
-  const cats = [...new Map(rows.filter((r) => r.kind === "item").map((r) => [r.category, r.category_title ?? r.category])).entries()];
+  const cats = [...new Map<string, string>([
+    ...rows.filter((r) => r.kind === "item").map((r): [string, string] => [r.category, r.category_title ?? r.category]),
+    ["battery_controls", "كنترولات وحماية البطاريات"],
+  ]).entries()];
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [unit, setUnit] = useState("حبة");

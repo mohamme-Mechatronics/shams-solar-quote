@@ -14,6 +14,7 @@ type Line = { key: string; name: string; unit: string | null; price: number; qty
 export const TABLES: { k: string; t: string; i: typeof Zap }[] = [
   { k: "inverters", t: "الإنفرترات", i: Zap },
   { k: "batteries", t: "البطاريات", i: Battery },
+  { k: "battery_controls", t: "كنترولات وحماية البطاريات", i: ShieldCheck },
   { k: "panels", t: "الألواح الشمسية", i: Sun },
   { k: "racks", t: "راكات وكبائن التخزين", i: Server },
   { k: "cables", t: "الكنشات والكابلات", i: Cable },
@@ -490,7 +491,10 @@ export function QuoteBuilder({ pw, initialCustomerId }: { pw: string; initialCus
   const items = useMemo(() => rows.filter((r) => r.kind === "item" && r.active), [rows]);
   const byCat = useMemo(() => {
     const m: Record<string, Row[]> = {};
-    for (const r of items) (m[r.category] ??= []).push(r);
+    for (const r of items) {
+      const category = /^(CTRL|KIT)_/.test(r.key) ? "battery_controls" : r.category;
+      (m[category] ??= []).push(r);
+    }
     return m;
   }, [items]);
   const list = (active === "custom" ? [] : byCat[active] ?? []).filter((r) => !q || (r.name + r.key).toLowerCase().includes(q.toLowerCase()));

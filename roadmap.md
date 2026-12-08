@@ -1,5 +1,9 @@
 # Rafal repository import
 
+## Battery controls section
+- [x] Add the section to catalog and quote selection, including new-item category selection.
+- [x] Verify creating, reopening and selecting an item for a quote in the section on a phone-sized screen.
+
 - [x] Inspect public repository and exclude credentials and obsolete services.
 - [x] Preserve Arabic screens, catalog, rules, quote export and offline assets.
 - [x] Verify price tests and quote save/read/export on desktop and mobile.

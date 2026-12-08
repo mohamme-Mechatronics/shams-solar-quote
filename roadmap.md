@@ -1,5 +1,9 @@
 # Rafal repository import
 
+## EVE high-voltage racks
+- [x] Add the single battery, seven rack groups and two separate accessories with supplied specifications and USD prices.
+- [ ] Verify prices, EVE cells, installed catalog sync and quote selection/readback.
+
 ## Fire extinguishing breaker
 - [x] Add "قاطع اطفاء حريق" at 28 SAR to the DC breakers section.
 - [x] Show the same item in the AC breakers section as well.

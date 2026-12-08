@@ -37,5 +37,5 @@ use the editor.
 - Register the app-shell worker only through src/lib/pwa.ts and show readiness only after worker installation and start-page caching; previews must never register it.
 - Page navigations stay NetworkFirst, but the worker treats any host response of 400+ as a failure and serves the saved start page; a missing or unpublished site must never replace the installed app with an error page.
 - Paint quote stationery from cached data URLs directly onto export canvases at measured image positions; Safari can omit nested images inside SVG foreignObject.
-- Ship new catalog items in both data/catalog/*.json (price source of truth, asserted by price tests in SAR) and src/data/seed-catalog.json; local-db adds missing seed rows to an already-installed device and remembers deleted keys so removed items never come back.
+- Ship new catalog items in both data/catalog/*.json (price source of truth, tested in the user's supplied currency: SAR or explicitly USD) and src/data/seed-catalog.json; local-db adds missing seed rows to an already-installed device and remembers deleted keys so removed items never come back. This preserves supplied prices without double conversion.
 - List one catalog row in several sections through src/lib/catalog-sections.ts (EXTRA_SECTIONS); never duplicate the row, so the item keeps a single price and a single quote line.

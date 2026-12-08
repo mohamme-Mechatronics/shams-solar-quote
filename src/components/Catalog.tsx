@@ -232,6 +232,7 @@ function NewItemCard({ rows, pw, onClose, onSaved }: { rows: Row[]; pw: string; 
   const cats = [...new Map<string, string>([
     ...rows.filter((r) => r.kind === "item").map((r): [string, string] => [r.category, r.category_title ?? r.category]),
     ["battery_controls", "كنترولات وحماية البطاريات"],
+    ["racks", "راكات وكبائن التخزين"],
   ]).entries()];
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");

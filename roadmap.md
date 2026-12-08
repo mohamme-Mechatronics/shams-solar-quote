@@ -1,5 +1,9 @@
 # Rafal repository import
 
+## Storage item category
+- [x] Make racks and storage cabinets selectable when adding an item, even before any storage products exist.
+- [ ] Verify saving, reopening and selecting a storage item for a quote on a phone-sized screen.
+
 ## Battery controls section
 - [x] Add the section to catalog and quote selection, including new-item category selection.
 - [x] Verify creating, reopening and selecting an item for a quote in the section on a phone-sized screen.
